@@ -16,9 +16,11 @@ interface Alert {
 
 interface DashboardProps {
   alerts: Alert[];
+  addNotification: (notification: { type: 'success' | 'error' | 'warning' | 'info'; title: string; message: string; duration?: number }) => string;
+  setActiveView: (view: string) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ alerts }) => {
+const Dashboard: React.FC<DashboardProps> = ({ alerts, addNotification, setActiveView }) => {
   const [stats, setStats] = useState({
     totalCameras: 12,
     activeCameras: 12,
@@ -28,6 +30,43 @@ const Dashboard: React.FC<DashboardProps> = ({ alerts }) => {
     alertsToday: 0,
     highPriorityAlerts: 0
   });
+
+  const handleViewAllCameras = () => {
+    setActiveView('cameras');
+    addNotification({
+      type: 'info',
+      title: 'Navigation',
+      message: 'Switching to live camera feeds view',
+      duration: 3000
+    });
+  };
+
+  const handleEmergencyAlert = () => {
+    addNotification({
+      type: 'warning',
+      title: 'Emergency Alert Activated',
+      message: 'Emergency response protocol initiated. Authorities have been notified.',
+      duration: 5000
+    });
+  };
+
+  const handleDeploySecurity = () => {
+    addNotification({
+      type: 'success',
+      title: 'Security Deployed',
+      message: 'Security personnel have been dispatched to high-risk areas.',
+      duration: 4000
+    });
+  };
+
+  const handleGenerateReport = () => {
+    addNotification({
+      type: 'info',
+      title: 'Report Generated',
+      message: 'Daily security report has been generated and saved.',
+      duration: 4000
+    });
+  };
 
   useEffect(() => {
     // Simulate real-time statistics updates
@@ -89,7 +128,10 @@ const Dashboard: React.FC<DashboardProps> = ({ alerts }) => {
                 <Eye className="h-5 w-5 mr-2 text-blue-400" />
                 Live Camera Feeds
               </h2>
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+              <button 
+                onClick={handleViewAllCameras}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+              >
                 View All
               </button>
             </div>
@@ -155,13 +197,22 @@ const Dashboard: React.FC<DashboardProps> = ({ alerts }) => {
           <div className="bg-gray-800 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
             <div className="space-y-3">
-              <button className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleEmergencyAlert}
+                className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Emergency Alert
               </button>
-              <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleDeploySecurity}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Deploy Security
               </button>
-              <button className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleGenerateReport}
+                className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Generate Report
               </button>
             </div>

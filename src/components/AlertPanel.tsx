@@ -13,9 +13,10 @@ interface Alert {
 interface AlertPanelProps {
   alerts: Alert[];
   setAlerts: React.Dispatch<React.SetStateAction<Alert[]>>;
+  addNotification: (notification: { type: 'success' | 'error' | 'warning' | 'info'; title: string; message: string; duration?: number }) => string;
 }
 
-const AlertPanel: React.FC<AlertPanelProps> = ({ alerts, setAlerts }) => {
+const AlertPanel: React.FC<AlertPanelProps> = ({ alerts, setAlerts, addNotification }) => {
   const [filter, setFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -47,6 +48,39 @@ const AlertPanel: React.FC<AlertPanelProps> = ({ alerts, setAlerts }) => {
 
   const handleDismissAlert = (alertId: number) => {
     setAlerts(prev => prev.filter(alert => alert.id !== alertId));
+    addNotification({
+      type: 'info',
+      title: 'Alert Dismissed',
+      message: 'Alert has been removed from the active list.',
+      duration: 3000
+    });
+  };
+
+  const handleDeploySecurity = (alert: Alert) => {
+    addNotification({
+      type: 'success',
+      title: 'Security Deployed',
+      message: `Security team dispatched to ${alert.location}`,
+      duration: 4000
+    });
+  };
+
+  const handleContactAuthorities = (alert: Alert) => {
+    addNotification({
+      type: 'warning',
+      title: 'Authorities Contacted',
+      message: `Emergency services notified about incident at ${alert.location}`,
+      duration: 5000
+    });
+  };
+
+  const handleViewFeed = (alert: Alert) => {
+    addNotification({
+      type: 'info',
+      title: 'Camera Feed',
+      message: `Opening live feed from ${alert.camera}`,
+      duration: 3000
+    });
   };
 
   const filteredAlerts = alerts.filter(alert => {
@@ -209,13 +243,22 @@ const AlertPanel: React.FC<AlertPanelProps> = ({ alerts, setAlerts }) => {
                 {alert.type === 'high' && (
                   <div className="mt-3 pt-3 border-t border-gray-600">
                     <div className="flex items-center space-x-2">
-                      <button className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                      <button 
+                        onClick={() => handleDeploySecurity(alert)}
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition-colors"
+                      >
                         Deploy Security
                       </button>
-                      <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                      <button 
+                        onClick={() => handleContactAuthorities(alert)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors"
+                      >
                         Contact Authorities
                       </button>
-                      <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                      <button 
+                        onClick={() => handleViewFeed(alert)}
+                        className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-sm transition-colors"
+                      >
                         View Feed
                       </button>
                     </div>

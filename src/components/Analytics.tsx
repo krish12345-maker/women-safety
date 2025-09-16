@@ -1,17 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, Users, Clock, MapPin, Calendar, BarChart3 } from 'lucide-react';
 
-const Analytics: React.FC = () => {
+interface AnalyticsProps {
+  addNotification: (notification: { type: 'success' | 'error' | 'warning' | 'info'; title: string; message: string; duration?: number }) => string;
+}
+
+const Analytics: React.FC<AnalyticsProps> = ({ addNotification }) => {
   const [timeRange, setTimeRange] = useState('24h');
   const [data, setData] = useState({
     totalIncidents: 0,
     resolvedIncidents: 0,
     averageResponseTime: 0,
-    mostActiveHours: [],
-    topLocations: [],
+    mostActiveHours: [] as Array<{ hour: string; count: number }>,
+    topLocations: [] as Array<{ name: string; incidents: number; trend: string }>,
     genderDistribution: { women: 0, men: 0 },
-    weeklyTrend: []
+    weeklyTrend: [] as Array<{ day: string; incidents: number; alerts: number }>
   });
+
+  const handleExportReport = () => {
+    addNotification({
+      type: 'success',
+      title: 'Report Exported',
+      message: `Analytics report for ${timeRange} has been generated and downloaded`,
+      duration: 4000
+    });
+  };
 
   useEffect(() => {
     // Simulate analytics data
@@ -70,7 +83,10 @@ const Analytics: React.FC = () => {
             <option value="90d">Last 90 Days</option>
           </select>
           
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center space-x-2">
+          <button 
+            onClick={handleExportReport}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center space-x-2"
+          >
             <Calendar className="h-4 w-4" />
             <span>Export Report</span>
           </button>

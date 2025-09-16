@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MapPin, AlertTriangle, Users, Filter, Layers } from 'lucide-react';
 
-const HotspotMap: React.FC = () => {
+interface HotspotMapProps {
+  addNotification: (notification: { type: 'success' | 'error' | 'warning' | 'info'; title: string; message: string; duration?: number }) => string;
+}
+
+const HotspotMap: React.FC<HotspotMapProps> = ({ addNotification }) => {
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [heatmapData, setHeatmapData] = useState([
     { id: 1, x: 20, y: 30, intensity: 8, incidents: 12, location: 'Park Entrance' },
@@ -62,6 +66,51 @@ const HotspotMap: React.FC = () => {
     }
   };
 
+  const handleFilters = () => {
+    addNotification({
+      type: 'info',
+      title: 'Map Filters',
+      message: 'Opening filter options for customizing map view',
+      duration: 3000
+    });
+  };
+
+  const handleLayers = () => {
+    addNotification({
+      type: 'info',
+      title: 'Map Layers',
+      message: 'Toggling map layers for detailed analysis',
+      duration: 3000
+    });
+  };
+
+  const handleDeployEmergencyResponse = () => {
+    addNotification({
+      type: 'warning',
+      title: 'Emergency Response',
+      message: 'Emergency response team has been dispatched to the selected zone',
+      duration: 5000
+    });
+  };
+
+  const handleIncreasePatrolFrequency = () => {
+    addNotification({
+      type: 'success',
+      title: 'Patrol Frequency',
+      message: 'Patrol frequency has been increased for high-risk zones',
+      duration: 4000
+    });
+  };
+
+  const handleGenerateDetailedReport = () => {
+    addNotification({
+      type: 'success',
+      title: 'Detailed Report',
+      message: 'Comprehensive zone analysis report is being generated',
+      duration: 4000
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -74,11 +123,17 @@ const HotspotMap: React.FC = () => {
         </div>
         
         <div className="flex items-center space-x-3">
-          <button className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+          <button 
+            onClick={handleFilters}
+            className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
             <Filter className="h-4 w-4" />
             <span>Filters</span>
           </button>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+          <button 
+            onClick={handleLayers}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
             <Layers className="h-4 w-4" />
             <span>Layers</span>
           </button>
@@ -210,13 +265,22 @@ const HotspotMap: React.FC = () => {
           <div className="bg-gray-800 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
             <div className="space-y-3">
-              <button className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleDeployEmergencyResponse}
+                className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Deploy Emergency Response
               </button>
-              <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleIncreasePatrolFrequency}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Increase Patrol Frequency
               </button>
-              <button className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+              <button 
+                onClick={handleGenerateDetailedReport}
+                className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
+              >
                 Generate Detailed Report
               </button>
             </div>

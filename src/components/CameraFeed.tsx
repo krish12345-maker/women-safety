@@ -1,8 +1,63 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Camera, Settings, Maximize2, Volume2 } from 'lucide-react';
 import LiveFeed from './LiveFeed';
+import Modal from './Modal';
 
-const CameraFeed: React.FC = () => {
+interface CameraFeedProps {
+  addNotification: (notification: { type: 'success' | 'error' | 'warning' | 'info'; title: string; message: string; duration?: number }) => string;
+}
+
+const CameraFeed: React.FC<CameraFeedProps> = ({ addNotification }) => {
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+
+  const handleConfigure = () => {
+    setIsConfigModalOpen(true);
+    addNotification({
+      type: 'info',
+      title: 'Camera Configuration',
+      message: 'Opening camera configuration panel',
+      duration: 3000
+    });
+  };
+
+  const handleFullScreen = () => {
+    setIsFullScreen(!isFullScreen);
+    addNotification({
+      type: 'info',
+      title: isFullScreen ? 'Exit Full Screen' : 'Full Screen Mode',
+      message: isFullScreen ? 'Exited full screen mode' : 'Entered full screen mode',
+      duration: 3000
+    });
+  };
+
+  const handleCameraMaximize = (cameraId: string) => {
+    addNotification({
+      type: 'info',
+      title: 'Camera Maximized',
+      message: `Maximizing view for ${cameraId}`,
+      duration: 3000
+    });
+  };
+
+  const handleCameraAudio = (cameraId: string) => {
+    addNotification({
+      type: 'success',
+      title: 'Audio Enabled',
+      message: `Audio feed activated for ${cameraId}`,
+      duration: 3000
+    });
+  };
+
+  const handleCameraSettings = (cameraId: string) => {
+    addNotification({
+      type: 'info',
+      title: 'Camera Settings',
+      message: `Opening settings for ${cameraId}`,
+      duration: 3000
+    });
+  };
+
   const cameras = [
     { id: 'CAM-001', location: 'Main Bus Stop', status: 'active' as const, detections: { women: 3, men: 7, alerts: 0 } },
     { id: 'CAM-002', location: 'Shopping Mall Entrance', status: 'active' as const, detections: { women: 8, men: 12, alerts: 0 } },
@@ -30,11 +85,17 @@ const CameraFeed: React.FC = () => {
         </div>
         
         <div className="flex items-center space-x-3">
-          <button className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+          <button 
+            onClick={handleConfigure}
+            className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
             <Settings className="h-4 w-4" />
             <span>Configure</span>
           </button>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+          <button 
+            onClick={handleFullScreen}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
             <Maximize2 className="h-4 w-4" />
             <span>Full Screen</span>
           </button>
@@ -54,13 +115,22 @@ const CameraFeed: React.FC = () => {
             
             {/* Hover Controls */}
             <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center space-x-3">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors">
+              <button 
+                onClick={() => handleCameraMaximize(camera.id)}
+                className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors"
+              >
                 <Maximize2 className="h-4 w-4" />
               </button>
-              <button className="bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-lg transition-colors">
+              <button 
+                onClick={() => handleCameraAudio(camera.id)}
+                className="bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-lg transition-colors"
+              >
                 <Volume2 className="h-4 w-4" />
               </button>
-              <button className="bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-lg transition-colors">
+              <button 
+                onClick={() => handleCameraSettings(camera.id)}
+                className="bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-lg transition-colors"
+              >
                 <Settings className="h-4 w-4" />
               </button>
             </div>
@@ -94,6 +164,61 @@ const CameraFeed: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Configuration Modal */}
+      <Modal
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+        title="Camera Configuration"
+        size="lg"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Detection Sensitivity
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              defaultValue="7"
+              className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
+              Alert Threshold
+            </label>
+            <select className="w-full bg-gray-700 text-white px-3 py-2 rounded-lg border border-gray-600">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+          </div>
+          <div className="flex justify-end space-x-3 mt-6">
+            <button
+              onClick={() => setIsConfigModalOpen(false)}
+              className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => {
+                setIsConfigModalOpen(false);
+                addNotification({
+                  type: 'success',
+                  title: 'Settings Saved',
+                  message: 'Camera configuration has been updated successfully',
+                  duration: 4000
+                });
+              }}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

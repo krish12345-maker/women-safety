@@ -1,15 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Camera, Users, AlertTriangle, MapPin, Activity, Settings, Shield, Eye, Clock, TrendingUp } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Camera, AlertTriangle, MapPin, Settings as SettingsIcon, Activity, TrendingUp } from 'lucide-react';
 import Dashboard from './components/Dashboard';
 import CameraFeed from './components/CameraFeed';
 import AlertPanel from './components/AlertPanel';
 import Analytics from './components/Analytics';
 import HotspotMap from './components/HotspotMap';
+import Settings from './components/Settings';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
+import NotificationSystem from './components/NotificationSystem';
+import { useNotifications } from './hooks/useNotifications';
+import { useTheme } from './hooks/useTheme';
 
 function App() {
   const [activeView, setActiveView] = useState('dashboard');
+  const { notifications, addNotification, removeNotification } = useNotifications();
+  const { theme, actualTheme, changeTheme } = useTheme();
   const [alerts, setAlerts] = useState([
     {
       id: 1,
@@ -43,7 +49,7 @@ function App() {
     { id: 'alerts', label: 'Alert Management', icon: AlertTriangle },
     { id: 'analytics', label: 'Analytics', icon: TrendingUp },
     { id: 'hotspots', label: 'Hotspot Map', icon: MapPin },
-    { id: 'settings', label: 'Settings', icon: Settings }
+    { id: 'settings', label: 'Settings', icon: SettingsIcon }
   ];
 
   useEffect(() => {
@@ -78,34 +84,45 @@ function App() {
   const renderContent = () => {
     switch (activeView) {
       case 'dashboard':
-        return <Dashboard alerts={alerts} />;
+        return <Dashboard alerts={alerts} addNotification={addNotification} setActiveView={setActiveView} />;
       case 'cameras':
-        return <CameraFeed />;
+        return <CameraFeed addNotification={addNotification} />;
       case 'alerts':
-        return <AlertPanel alerts={alerts} setAlerts={setAlerts} />;
+        return <AlertPanel alerts={alerts} setAlerts={setAlerts} addNotification={addNotification} />;
       case 'analytics':
-        return <Analytics />;
+        return <Analytics addNotification={addNotification} />;
       case 'hotspots':
-        return <HotspotMap />;
+        return <HotspotMap addNotification={addNotification} />;
+      case 'settings':
+        return <Settings addNotification={addNotification} theme={theme} changeTheme={changeTheme} actualTheme={actualTheme} />;
       default:
-        return <Dashboard alerts={alerts} />;
+        return <Dashboard alerts={alerts} addNotification={addNotification} setActiveView={setActiveView} />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
-      <Header />
+    <div className={`min-h-screen transition-colors duration-200 ${
+      actualTheme === 'light' 
+        ? 'bg-gray-100 text-gray-900' 
+        : 'bg-gray-900 text-gray-100'
+    }`}>
+      <Header addNotification={addNotification} actualTheme={actualTheme} />
       <div className="flex">
         <Sidebar 
           menuItems={menuItems}
           activeView={activeView}
           setActiveView={setActiveView}
           alertCount={alerts.filter(alert => alert.type === 'high').length}
+          actualTheme={actualTheme}
         />
         <main className="flex-1 p-6">
           {renderContent()}
         </main>
       </div>
+      <NotificationSystem 
+        notifications={notifications}
+        removeNotification={removeNotification}
+      />
     </div>
   );
 }
